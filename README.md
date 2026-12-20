@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AMMAZE — Apple-Style Full-Stack Apparel Store
+
+An Apple-inspired, editorial full-stack clothing e-commerce platform built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Prisma + SQLite**, and smooth scroll-scrubbed `<canvas>` WebP sequences extracted from video via `ffmpeg`.
+
+## Features
+
+- **Scroll-Scrubbed Cinematic Chapters:** Sticky `<canvas>` frame-by-frame sequences with progressive preloading, `requestAnimationFrame` lerp inertia, and per-video `dt`-based velocity capping so even fast mouse scrolling plays smoothly at a controlled pace.
+  - **Hero Chapter** — 150 WebP frames (`public/frames/hero/`)
+  - **Fabric / Pattern Chapter** — 515 WebP frames (`public/frames/fabric/`)
+  - **Weave Macro Chapter** — 265 WebP frames (`public/frames/weave/`)
+- **Editorial Storytelling:** Action strip, Journal Chapter 01–04 editorial grid (`public/editorial/`), featured product grid (`public/products/`), and GSM fabric specifications.
+- **Full-Stack E-Commerce:**
+  - Product catalog & filtering (`/shop`)
+  - Product detail pages with variant/size selection (`/products/[slug]`)
+  - Persistent shopping cart (`/cart` & `/api/cart`)
+  - Checkout & order creation (`/checkout` & `/api/orders`)
+  - Authentication & user accounts (`/account`, `/api/auth/*`) using `bcryptjs` + Zod validation
+  - Admin dashboard (`/admin`, `/api/admin/orders/[id]`)
+
+## Tech Stack
+
+- **Framework:** Next.js 15.5 (App Router), React 19, TypeScript 5
+- **Styling:** Tailwind CSS v4, Lucide Icons
+- **Database:** Prisma 6.16 + SQLite
+- **Auth & Validation:** `bcryptjs`, `zod`
+- **Media Pipeline:** `ffmpeg` (MP4 → WebP frame sequences)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment variables (.env)
+DATABASE_URL="file:./dev.db"
+AUTH_SECRET="your-random-secret"
+
+# 3. Push schema, generate client, and seed database
+npx prisma db push
+npx prisma generate
+npx tsx prisma/seed.ts
+
+# 4. Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start -- -p 3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Video Frame Pipeline
 
-## Learn More
+To regenerate WebP scroll frames from source MP4 videos, update and run:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+bash scripts/process-video.sh
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Demo Accounts (from `prisma/seed.ts`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@ammaze.studio` | `admin1234` |
+| Member | `member@ammaze.studio` | `customer1234` |
 
-## Deploy on Vercel
+## Contact
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Email: jayuu3654@gmail.com
