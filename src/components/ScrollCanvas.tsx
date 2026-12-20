@@ -11,6 +11,15 @@ export interface ScrollBeat {
   align?: "left" | "center" | "right";
 }
 
+export interface ScrollHotspot {
+  x: number; // percentage 0..100
+  y: number; // percentage 0..100
+  label: string;
+  detail: string;
+  minProgress?: number;
+  maxProgress?: number;
+}
+
 interface ScrollCanvasProps {
   folder: string; // e.g. "/frames/hero"
   frameCount: number;
@@ -20,6 +29,7 @@ interface ScrollCanvasProps {
   smoothing?: number; // 0.03 (very silky) .. 0.2 (snappy)
   maxSpeedPerSec?: number; // caps how fast video can scrub even on fast mouse flicks
   beats: ScrollBeat[];
+  hotspots?: ScrollHotspot[];
   sectionId?: string;
 }
 
@@ -32,6 +42,7 @@ export default function ScrollCanvas({
   smoothing = 0.06,
   maxSpeedPerSec = 0.14,
   beats,
+  hotspots = [],
   sectionId,
 }: ScrollCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -42,6 +53,7 @@ export default function ScrollCanvas({
   const lastDrawnFrameRef = useRef(-1);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
+  const [activeHotspot, setActiveHotspot] = useState<number | null>(null);
 
   const getFrameSrc = (index: number) => {
     const padded = String(index + 1).padStart(3, "0");
@@ -164,8 +176,13 @@ export default function ScrollCanvas({
       const delta = target - current;
 
       // Smooth lerp + strict max speed cap so fast mouse scrolling never zooms the video
-      const lerpStep = delta * Math.min(1, smoothing * (dt * 60));
-      const maxStep = maxSpeedPerSec * dt;
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const lerpStep = prefersReduced
+        ? delta
+        : delta * Math.min(1, smoothing * (dt * 60));
+      const maxStep = prefersReduced ? Math.abs(delta) : maxSpeedPerSec * dt;
       const clampedStep =
         Math.abs(lerpStep) > maxStep ? Math.sign(lerpStep) * maxStep : lerpStep;
 
@@ -279,6 +296,44 @@ export default function ScrollCanvas({
                   </p>
                 )}
               </div>
+            </div>
+          );
+        })}
+
+        {/* Interactive garment hotspots */}
+        {hotspots.map((spot, idx) => {
+          const minP = spot.minProgress ?? 0.1;
+          const maxP = spot.maxProgress ?? 0.9;
+          const visible = progress >= minP && progress <= maxP;
+          const isOpen = activeHotspot === idx;
+
+          if (!visible) return null;
+
+          return (
+            <div
+              key={idx}
+              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+              className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveHotspot(isOpen ? null : idx)}
+                aria-label={spot.label}
+                className="group relative flex h-7 w-7 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white backdrop-blur-md transition hover:scale-110 hover:bg-white hover:text-black"
+              >
+                <span className="h-2 w-2 rounded-full bg-current" />
+                <span className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-white/40" />
+              </button>
+              {isOpen && (
+                <div className="mt-2 w-56 rounded-2xl border border-white/15 bg-black/85 p-3.5 text-left text-white shadow-2xl backdrop-blur-xl">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90">
+                    {spot.label}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-white/70">
+                    {spot.detail}
+                  </p>
+                </div>
+              )}
             </div>
           );
         })}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ScrollCanvas from "@/components/ScrollCanvas";
+import ChapterIndicator from "@/components/ChapterIndicator";
 import ProductCard from "@/components/ProductCard";
 import { prisma } from "@/lib/prisma";
 
@@ -14,6 +15,14 @@ export default async function HomePage() {
 
   return (
     <div className="w-full">
+      <ChapterIndicator
+        chapters={[
+          { id: "hero", label: "01 · Silhouette" },
+          { id: "craft", label: "02 · Pattern" },
+          { id: "materials", label: "03 · Weave" },
+        ]}
+      />
+
       {/* Chapter 1: Hero Dark Oversized T-Shirt Scroll-Scrub */}
       <ScrollCanvas
         sectionId="hero"
@@ -24,6 +33,24 @@ export default async function HomePage() {
         heightVh={520}
         smoothing={0.07}
         maxSpeedPerSec={0.12}
+        hotspots={[
+          {
+            x: 50,
+            y: 34,
+            label: "2×1 Ribbed Collar",
+            detail: "Zero-twist high-density collar retains its flat structure after 100+ washes.",
+            minProgress: 0.15,
+            maxProgress: 0.85,
+          },
+          {
+            x: 64,
+            y: 58,
+            label: "320 GSM Heavy Jersey",
+            detail: "Single-origin combed organic cotton engineered for clean architectural drape.",
+            minProgress: 0.25,
+            maxProgress: 0.9,
+          },
+        ]}
         beats={[
           {
             start: 0.0,
